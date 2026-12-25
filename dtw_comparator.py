@@ -8,7 +8,6 @@ from typing import Optional
 
 import numpy as np
 
-
 TRACKED_JOINTS = [
     "right_elbow",
     "left_elbow",
@@ -27,7 +26,6 @@ JOINT_LABELS = {
     "left_shoulder": "Left Shoulder",
 }
 
-
 def _to_matrix(sequence: list[dict], max_len: int = 160) -> np.ndarray:
     if not sequence:
         return np.zeros((0, len(TRACKED_JOINTS)), dtype=np.float32)
@@ -41,7 +39,6 @@ def _to_matrix(sequence: list[dict], max_len: int = 160) -> np.ndarray:
         idx = np.linspace(0, len(mat) - 1, max_len).astype(int)
         mat = mat[idx]
     return mat
-
 
 def _banded_dtw(a: np.ndarray, b: np.ndarray) -> list[tuple[int, int]]:
     """Compute Sakoe-Chiba banded multivariate DTW optimal warping path."""
@@ -59,7 +56,6 @@ def _banded_dtw(a: np.ndarray, b: np.ndarray) -> list[tuple[int, int]]:
             cost = float(np.mean(np.abs(ai - b[j - 1])))
             dp[i, j] = cost + min(dp[i - 1, j], dp[i, j - 1], dp[i - 1, j - 1])
 
-    # Backtrack warping path
     i, j = n, m
     path: list[tuple[int, int]] = []
     while i > 0 and j > 0:
@@ -72,7 +68,6 @@ def _banded_dtw(a: np.ndarray, b: np.ndarray) -> list[tuple[int, int]]:
         _, i, j = min(prev, key=lambda x: x[0])
     path.reverse()
     return path
-
 
 class DTWComparator:
     """Compares a current player sequence against a saved reference sequence via DTW."""
@@ -111,7 +106,6 @@ class DTWComparator:
         overall_mae = float(np.mean([s["mae_deg"] for s in joint_stats]))
         similarity = int(round(max(0.0, min(100.0, 100.0 * math.exp(-overall_mae / 30.0)))))
 
-        # Sort to surface the largest biomechanical divergence
         worst = max(joint_stats, key=lambda x: x["mae_deg"])
         direction = "more extended" if worst["signed_delta"] > 0 else "more bent"
         if similarity >= 90:
@@ -122,7 +116,6 @@ class DTWComparator:
                 f"peak {worst['max_deg']} deg {direction} around {worst['phase_pct']}% of the motion)."
             )
 
-        # Downsample aligned curves to 60 points for clean canvas overlay
         sample_idx = np.linspace(0, len(path) - 1, min(60, len(path))).astype(int)
         curves = {}
         for idx, j_key in enumerate(TRACKED_JOINTS):

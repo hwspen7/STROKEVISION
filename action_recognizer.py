@@ -6,7 +6,6 @@ Impulse-gated Finite State Machine (FSM) with early serve-prep suppression and p
 import math
 from collections import deque
 
-
 class ActionRecognizer:
     """
     4-Phase Finite State Machine for racket sports:
@@ -85,7 +84,6 @@ class ActionRecognizer:
 
         params = self._params()
 
-        # 1. Serve Trophy Pose / Overhead Contact -> Lock Serve Cycle
         serve_signal = self._detect_serve_pose(kp_map, joint_angles, scale, r_vy_n)
         if serve_signal:
             self._serve_lock_until = self.frame_count + params["serve_lock_frames"]
@@ -114,7 +112,6 @@ class ActionRecognizer:
             self._serve_emitted_in_cycle = False
             self._serve_peak_speed = 0.0
 
-        # Early serve-prep suppression: if toss arm is actively rising above chest/shoulder, hold rally detection
         lw = kp_map.get("left_wrist")
         rs, ls = kp_map.get("right_shoulder"), kp_map.get("left_shoulder")
         if lw and rs and ls:
@@ -124,12 +121,10 @@ class ActionRecognizer:
                 self.phase = "WINDUP"
                 return self._make_result("ready", 0.62, False, 0.0)
 
-        # 2. Refractory cooldown after a completed stroke
         if self.frame_count <= self._cooldown_until:
             self.phase = "FOLLOW"
             return self._make_result(self.last_action, self.last_confidence, False, 0.0)
 
-        # 3. Active rally swing FSM: IDLE -> WINDUP -> IMPACT -> FOLLOW
         if self.phase in ("IDLE", "FOLLOW"):
             self.phase = "IDLE"
             if r_spd_n >= params["swing_start_n"]:
@@ -173,7 +168,6 @@ class ActionRecognizer:
         elif self.phase == "IMPACT":
             self.phase = "FOLLOW"
 
-        # 4. Background footwork / ready state
         body_spd_n = self._body_speed() / scale
         if body_spd_n > 0.025:
             conf = min(0.85, 0.58 + body_spd_n * 3.0)
@@ -267,7 +261,6 @@ class ActionRecognizer:
         if peak["lw_y"] < peak["mid_sy"] - 0.06 * scale:
             return "ready", 0.55
 
-        # 1. Smash
         if (
             peak["rw_y"] < peak["mid_sy"] - 0.24 * scale
             and peak["vy_n"] > 0.10
@@ -276,7 +269,6 @@ class ActionRecognizer:
             conf = min(0.96, 0.78 + peak["vy_n"] * 1.0)
             return "smash", conf
 
-        # 2. Lob
         if (
             start["rw_y"] > start["mid_hy"] - 0.15 * scale
             and peak["vy_n"] < -0.09
@@ -285,7 +277,6 @@ class ActionRecognizer:
             conf = min(0.91, 0.72 + abs(peak["vy_n"]) * 1.1)
             return "lob", conf
 
-        # 3. Drop
         if (
             peak["rw_y"] < peak["mid_sy"] - 0.08 * scale
             and 0.03 < peak["vy_n"] <= 0.085
@@ -293,7 +284,6 @@ class ActionRecognizer:
         ):
             return "drop", 0.72
 
-        # 4. Forehand vs Backhand
         in_rally_zone = (peak["mid_sy"] - 0.18 * scale) <= peak["rw_y"] <= (peak["mid_hy"] + 0.25 * scale)
         if in_rally_zone and abs(net_dx_n) > 0.28 and abs(peak["vx_n"]) > 0.13:
             offset_x = (peak["rw_x"] - peak["mid_sx"]) / scale

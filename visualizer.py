@@ -7,7 +7,6 @@ import cv2
 import numpy as np
 from typing import Optional
 
-
 class Visualizer:
     """Render clean broadcast-grade overlays onto video frames."""
 
@@ -50,7 +49,6 @@ class Visualizer:
         return overlay
 
     def _draw_racket_and_ball(self, frame: np.ndarray, analysis: dict):
-        # Racket swing arc trail (tapered neon curve)
         racket_trail = []
         if len(racket_trail) > 1:
             n = len(racket_trail)
@@ -68,7 +66,6 @@ class Visualizer:
                 thickness = max(1, int(alpha * 4))
                 cv2.line(frame, p1, p2, color, thickness, cv2.LINE_AA)
 
-        # Racket minimal corner brackets
         rbox = analysis.get("racket_box")
         if rbox and len(rbox) == 4:
             x1, y1, x2, y2 = [int(v) for v in rbox]
@@ -89,7 +86,6 @@ class Visualizer:
             cv2.putText(frame, "RACKET", (x1, max(16, y1 - 6)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.42, c, 1, cv2.LINE_AA)
 
-        # Ball trajectory tail + ring
         ball_trail = analysis.get("ball_trail") or []
         if len(ball_trail) > 1:
             n = len(ball_trail)

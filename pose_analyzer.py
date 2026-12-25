@@ -3,6 +3,7 @@ StrokeVision - Unified Pose Analyzer (v4)
 Supports YOLO11-Pose + Equipment Detection as primary engine with MediaPipe IMAGE fallback
 """
 
+import logging
 import math
 import threading
 from collections import deque
@@ -11,6 +12,8 @@ from typing import Optional
 
 import mediapipe as mp
 import numpy as np
+
+logger = logging.getLogger(__name__)
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
@@ -91,7 +94,7 @@ class MediaPipePoseEngine:
         self._model_path = str(model_path)
         self._min_det = min_detection_confidence
         self._min_trk = min_tracking_confidence
-        print(f"[PoseAnalyzer] Loaded MediaPipe model: {model_path.name} (tier={self.model_tier})")
+        logger.info("Loaded MediaPipe model: %s (tier=%s)", model_path.name, self.model_tier)
         self.landmarker = self._create_landmarker()
 
         self.history_size = history_size

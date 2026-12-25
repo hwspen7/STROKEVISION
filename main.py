@@ -325,6 +325,7 @@ async def index():
 STATIC_ASSETS = {
     "style.css",
     "dashboard.js",
+    "report.js",
     "app.js",
 }
 

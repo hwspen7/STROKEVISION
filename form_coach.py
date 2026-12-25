@@ -5,17 +5,14 @@ Scores each detected stroke (0-100) across Power, Extension, Leg Load, and Balan
 
 from typing import Optional
 
-
 def _clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> int:
     return int(round(max(lo, min(hi, val))))
-
 
 def _range_score(val: float, opt_lo: float, opt_hi: float, tol: float) -> int:
     if opt_lo <= val <= opt_hi:
         return 96
     dist = (opt_lo - val) if val < opt_lo else (val - opt_hi)
     return _clamp(96.0 - (dist / max(tol, 1e-3)) * 55.0, 35.0, 98.0)
-
 
 def _grade_from_score(score: int) -> str:
     if score >= 92:
@@ -27,7 +24,6 @@ def _grade_from_score(score: int) -> str:
     if score >= 66:
         return "B"
     return "C"
-
 
 class FormCoach:
     """Sport-aware biomechanical evaluator for badminton and tennis strokes."""
@@ -67,7 +63,6 @@ class FormCoach:
 
         tips: list[str] = []
 
-        # 1. Power / Acceleration score
         target_ms = self.POWER_TARGETS_MS[sport_key].get(action, 7.0)
         if action == "drop":
             power_score = _range_score(speed_val, 2.5, 5.5, tol=4.0)
@@ -79,7 +74,6 @@ class FormCoach:
             if ratio < 0.72:
                 tips.append(f"Accelerate wrist snap faster into contact (peak {speed_val:.1f} vs {target_ms:.1f} m/s target).")
 
-        # 2. Extension / Lever mechanics score
         if action == "serve":
             toss_score = _range_score(l_elbow, 145.0, 180.0, tol=40.0)
             hit_score = _range_score(r_elbow, 65.0, 145.0, tol=45.0)
@@ -99,7 +93,6 @@ class FormCoach:
         else:
             ext_score = _range_score(r_elbow, 115.0, 172.0, tol=45.0)
 
-        # 3. Leg Load / Kinetic Chain score
         if action == "serve":
             leg_score = _range_score(knee_bend, 22.0, 58.0, tol=30.0)
             if knee_bend < 18.0:
@@ -113,13 +106,11 @@ class FormCoach:
         else:
             leg_score = _range_score(knee_bend, 12.0, 48.0, tol=30.0)
 
-        # 4. Balance & Posture score
         lean_score = _range_score(body_lean, 4.0, 22.0, tol=18.0)
         balance_score = int(round(0.6 * lean_score + 0.4 * _clamp(symmetry, 45.0, 100.0)))
         if body_lean > 26.0:
             tips.append(f"Excessive trunk lean ({body_lean:.0f} deg); stabilize your core upright through impact.")
 
-        # Weighted overall score
         if action == "serve":
             total = int(round(0.28 * power_score + 0.30 * ext_score + 0.24 * leg_score + 0.18 * balance_score))
         elif action == "smash":
