@@ -5,6 +5,7 @@ Provides REST API, model discovery, DTW reference comparison, and WebSocket anal
 
 import asyncio
 import json
+import traceback
 import uuid
 from pathlib import Path
 from typing import Optional
@@ -215,6 +216,7 @@ async def websocket_analyze(websocket: WebSocket):
         except asyncio.CancelledError:
             pass
         except Exception as exc:
+            traceback.print_exc()
             try:
                 await websocket.send_json({"type": "error", "message": str(exc)})
             except Exception:

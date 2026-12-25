@@ -144,7 +144,7 @@ class Pipeline:
                     "progress": round(min(progress, 1.0), 3),
                     "heatmap_data": heatmap_data,
                     "court_calibrated": False,
-                    "distance_m": self.homography.distance_m,
+                    "distance_m": getattr(self.pose_analyzer, "est_distance_m", 0.0),
                 }
 
                 elapsed = time.time() - start_time
