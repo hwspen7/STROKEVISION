@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StrokeVision</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Crect x='1' y='1' width='34' height='34' rx='9' fill='%23121721' stroke='%23C8FF00' stroke-width='1.6'/%3E%3Cpath d='M7.5 12.5V8.5C7.5 7.95 7.95 7.5 8.5 7.5H12.5M23.5 7.5H27.5C28.05 7.5 28.5 7.95 28.5 8.5V12.5M28.5 23.5V27.5C28.5 28.05 28.05 28.5 27.5 28.5H23.5M12.5 28.5H8.5C7.95 28.5 7.5 28.05 7.5 27.5V23.5' stroke='%23C8FF00' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M10.5 25.5C13 18 17.5 14 23.5 13' stroke='%23F8FAFC' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='24.2' cy='12.6' r='2.8' fill='%23C8FF00'/%3E%3C/svg%3E">
+    <meta name="description" content="Turn raw badminton and tennis footage into instant stroke breakdowns, swing speed metrics, and court movement insights.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=46">
+</head>
+<body>
+    <div class="bg-ambient" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <canvas id="particles-canvas" hidden></canvas>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-brand">
+            <span class="brand-mark brand-mark-pro" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+                    <rect x="1" y="1" width="34" height="34" rx="9" fill="#121721" stroke="rgba(200,255,0,0.42)" stroke-width="1.4"/>
+                    <path d="M7.5 12.5V8.5C7.5 7.95 7.95 7.5 8.5 7.5H12.5" stroke="#C8FF00" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M23.5 7.5H27.5C28.05 7.5 28.5 7.95 28.5 8.5V12.5" stroke="#C8FF00" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M28.5 23.5V27.5C28.5 28.05 28.05 28.5 27.5 28.5H23.5" stroke="#C8FF00" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M12.5 28.5H8.5C7.95 28.5 7.5 28.05 7.5 27.5V23.5" stroke="#C8FF00" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M10.5 25.5C13 18 17.5 14 23.5 13" stroke="#F8FAFC" stroke-width="2.7" stroke-linecap="round"/>
+                    <path d="M14 26C16.2 21.2 19.3 18.8 23.8 18" stroke="#C8FF00" stroke-width="1.7" stroke-linecap="round" opacity="0.72"/>
+                    <circle cx="24.2" cy="12.6" r="2.7" fill="#C8FF00"/>
+                </svg>
+            </span>
+            <span class="brand-text">STROKE<span class="accent">VISION</span></span>
+        </div>
+
+        <div class="nav-links" role="tablist" aria-label="Sport mode">
+            <button class="nav-btn active" data-sport="badminton" id="btn-badminton" type="button">Badminton</button>
+            <button class="nav-btn" data-sport="tennis" id="btn-tennis" type="button">Tennis</button>
+        </div>
+    </header>
+
+    <main class="main-container" id="main-container">
+        <section class="hero-section" id="hero-section">
+            <div class="hero-shell">
+                <div class="hero-left">
+                    <h1 class="hero-title">
+                        <span class="hero-line1">Own Every</span>
+                        <span class="hero-line2">Rally.</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Turn raw match footage into instant stroke breakdowns, swing speed metrics, and court movement insights — all processed right on your machine.
+                    </p>
+
+                    <div class="metric-strip">
+                        <div class="metric-item">
+                            <span class="metric-num">13</span>
+                            <span class="metric-label">Body Keypoints</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-num">6</span>
+                            <span class="metric-label">Stroke Classes</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-num">20<small>FPS</small></span>
+                            <span class="metric-label">Live Stream</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-right">
+                    <div class="ingest-card">
+                        <div class="ingest-header">
+                            <span class="ingest-title">START ANALYSIS</span>
+                            <span class="ingest-formats">MP4 · MOV · AVI · WEBM</span>
+                        </div>
+
+                        <label class="dropzone" id="upload-btn">
+                            <input type="file" accept="video/*" id="video-upload" hidden>
+                            <div class="dropzone-icon" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <span class="dropzone-primary">Drop or Select Match Footage</span>
+                            <span class="dropzone-sub">Instant skeleton overlay, swing speed &amp; court heatmap</span>
+                            <span class="btn-primary-pill">Upload Video</span>
+                        </label>
+
+                        <div class="ingest-divider"><span>OR TRY A LOCAL CLIP</span></div>
+
+                        <button class="demo-btn" id="demo-btn" type="button">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            Browse Demo Clips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="capability-bar">
+                <div class="cap-item">
+                    <span class="cap-num">01</span>
+                    <div class="cap-body">
+                        <span class="cap-title">Skeletal Tracking</span>
+                        <span class="cap-desc">13-point MediaPipe pose overlay with live joint angle gauges</span>
+                    </div>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-num">02</span>
+                    <div class="cap-body">
+                        <span class="cap-title">Stroke Classification</span>
+                        <span class="cap-desc">Automatic detection of serve, smash, forehand, backhand, lob, and drop</span>
+                    </div>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-num">03</span>
+                    <div class="cap-body">
+                        <span class="cap-title">Kinematics Metrics</span>
+                        <span class="cap-desc">Real-time wrist velocity, body lean, knee flexion, and symmetry</span>
+                    </div>
+                </div>
+                <div class="cap-item">
+                    <span class="cap-num">04</span>
+                    <div class="cap-body">
+                        <span class="cap-title">Movement Heatmap</span>
+                        <span class="cap-desc">Spatial center-of-mass trajectory plotted continuously across rallies</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="analysis-section" id="analysis-section" style="display:none;">
+            <div class="analysis-layout">
+                <div class="console-left">
+                    <div class="video-panel">
+                        <div class="panel-header">
+                            <div class="model-switcher" id="model-switcher"></div>
+                            <div class="panel-controls">
+                                <button class="ctrl-btn" id="btn-compare" title="DTW Reference Comparison" type="button">
+                                    <span>DTW</span>
+                                </button>
+                                <div class="export-dropdown" id="export-dropdown">
+                                    <button class="ctrl-btn" id="btn-export-menu" title="Export Video or Report" type="button">
+                                        <span>Export</span>
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="export-menu" id="export-menu" hidden>
+                                        <button class="export-menu-item" id="btn-export-video" type="button">Export Video (MP4)</button>
+                                        <button class="export-menu-item" id="btn-export" type="button">Export Report (HTML)</button>
+                                    </div>
+                                </div>
+                                <button class="ctrl-btn" id="btn-replay" title="Replay video" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                    <span>Replay</span>
+                                </button>
+                                <button class="ctrl-btn" id="btn-stop" title="Pause or resume playback" type="button">
+                                    <svg id="icon-pause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                                    <svg id="icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="6,4 20,12 6,20"/></svg>
+                                    <span id="label-pause">Pause</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="video-container" id="video-container">
+                            <canvas id="video-canvas"></canvas>
+                            <div class="calib-banner" id="calib-banner"></div>
+                            <div class="video-overlay" id="video-overlay">
+                                <div class="loader-ring"></div>
+                                <p>Initializing pose engine...</p>
+                            </div>
+                            <div class="progress-bar" id="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                        </div>
+
+                        <div class="action-timeline" id="action-timeline">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">EVENT TIMELINE</h3>
+                                <span class="timeline-hint">Detected strokes in sequence</span>
+                            </div>
+                            <div class="timeline-container" id="timeline-container"></div>
+                        </div>
+                    </div>
+
+                    <div class="data-card stats-deck" id="stats-card">
+                        <div class="card-header"><span>STROKE DISTRIBUTION</span><span class="card-unit">COUNT</span></div>
+                        <div class="stats-grid stats-grid-row" id="stats-grid"></div>
+                    </div>
+                </div>
+
+                <aside class="data-panel">
+                    <div class="data-card action-card" id="action-card">
+                        <div class="card-header">
+                            <span>DETECTED ACTION</span>
+                            <span class="confidence-text" id="confidence-text">50%</span>
+                        </div>
+                        <div class="action-display">
+                            <span class="action-badge" id="action-icon">RDY</span>
+                            <span class="action-name" id="action-name">Ready</span>
+                            <span class="phase-badge" id="action-phase" data-phase="idle">IDLE</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidence-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="data-card" id="angles-card">
+                        <div class="card-header"><span>JOINT ANGLES</span><span class="card-unit">DEG</span></div>
+                        <div class="angles-grid" id="angles-grid">
+                            <div class="angle-item">
+                                <canvas class="angle-gauge" id="gauge-right-elbow" width="76" height="76"></canvas>
+                                <span class="angle-label">R ELBOW</span>
+                                <span class="angle-value" id="val-right-elbow">--°</span>
+                            </div>
+                            <div class="angle-item">
+                                <canvas class="angle-gauge" id="gauge-left-elbow" width="76" height="76"></canvas>
+                                <span class="angle-label">L ELBOW</span>
+                                <span class="angle-value" id="val-left-elbow">--°</span>
+                            </div>
+                            <div class="angle-item">
+                                <canvas class="angle-gauge" id="gauge-right-knee" width="76" height="76"></canvas>
+                                <span class="angle-label">R KNEE</span>
+                                <span class="angle-value" id="val-right-knee">--°</span>
+                            </div>
+                            <div class="angle-item">
+                                <canvas class="angle-gauge" id="gauge-left-knee" width="76" height="76"></canvas>
+                                <span class="angle-label">L KNEE</span>
+                                <span class="angle-value" id="val-left-knee">--°</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="data-card" id="bio-card">
+                        <div class="card-header"><span>BIOMECHANICS</span><span class="card-unit">LIVE</span></div>
+                        <div class="bio-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Wrist Speed</span>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar" id="bar-wrist-speed"></div>
+                                </div>
+                                <span class="stat-value" id="val-wrist-speed">0.0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Body Lean</span>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar" id="bar-body-lean" style="--bar-color: #38BDF8;"></div>
+                                </div>
+                                <span class="stat-value" id="val-body-lean">0.0°</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Knee Bend</span>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar" id="bar-knee-bend" style="--bar-color: #F59E0B;"></div>
+                                </div>
+                                <span class="stat-value" id="val-knee-bend">0.0°</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Symmetry</span>
+                                <div class="stat-bar-container">
+                                    <div class="stat-bar" id="bar-symmetry" style="--bar-color: #22C55E;"></div>
+                                </div>
+                                <span class="stat-value" id="val-symmetry">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="data-card heatmap-card" id="heatmap-card">
+                        <div class="card-header deck-header-center"><div class="deck-tabs"><button class="deck-tab active" data-tab="wave" type="button">WAVE</button><button class="deck-tab" data-tab="radar" type="button">RADAR</button><button class="deck-tab" data-tab="chain" type="button">CHAIN</button><button class="deck-tab" data-tab="accel" type="button">ACCEL</button><button class="deck-tab" data-tab="trend" type="button">TREND</button></div></div>
+                        <canvas id="heatmap-canvas" width="360" height="225"></canvas>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <script src="/skeleton-renderer.js?v=46"></script>
+    <script src="/dashboard.js?v=46"></script>
+    <script src="/app.js?v=46"></script>
+</body>
+</html>
