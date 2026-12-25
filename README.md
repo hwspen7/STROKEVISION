@@ -1,16 +1,24 @@
-# StrokeVision
+<div align="center">
 
-[[https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white]](https://www.python.org/)
-[[https://img.shields.io/badge/FastAPI-WebSocket-009688?style=flat-square&logo=fastapi&logoColor=white]](https://fastapi.tiangolo.com/)
-[[https://img.shields.io/badge/MediaPipe-3D%20Pose-0097A7?style=flat-square]](https://developers.google.com/mediapipe)
-[[https://img.shields.io/badge/OpenCV-Video%20Pipeline-5C3EE8?style=flat-square&logo=opencv&logoColor=white]](https://opencv.org/)
-[[https://img.shields.io/badge/License-MIT-C8FF00?style=flat-square]](LICENSE)
+<img src="assets/logo.svg" alt="StrokeVision Logo" width="84" height="84" />
 
-Local-first 3D biomechanics and stroke telemetry console for badminton and tennis footage.
+<h1>StrokeVision</h1>
 
-![StrokeVision Demo](assets/demo.gif)
+<p>Local-first 3D biomechanics and stroke telemetry console for badminton and tennis footage.</p>
 
-[Download full HD demo video (MP4)](assets/demo.mp4)
+<p>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-WebSocket-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+  <a href="https://developers.google.com/mediapipe"><img src="https://img.shields.io/badge/MediaPipe-3D%20Pose-0097A7?style=flat-square" alt="MediaPipe" /></a>
+  <a href="https://opencv.org/"><img src="https://img.shields.io/badge/OpenCV-Video%20Pipeline-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-C8FF00?style=flat-square" alt="License" /></a>
+</p>
+
+<p><img src="assets/demo.gif" alt="StrokeVision Demo" width="820" /></p>
+
+<p><a href="assets/demo.mp4">Download full HD demo video (MP4)</a></p>
+
+</div>
 
 ## Overview
 
