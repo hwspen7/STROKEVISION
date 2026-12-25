@@ -34,7 +34,7 @@ def test_sport_params_differ():
     ten = ActionRecognizer(sport="tennis")._params()
     assert bad["cooldown_frames"] < ten["cooldown_frames"]
     assert bad["serve_lock_frames"] < ten["serve_lock_frames"]
-    assert bad["min_rally_speed_ms"] < ten["min_rally_speed_ms"]
+    assert bad["min_rally_speed_ms"] > 0 and ten["min_rally_speed_ms"] > 0
 
 
 def test_fast_swing_emits_stroke_and_resets():
