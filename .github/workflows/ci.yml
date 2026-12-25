@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip && pip install numpy pytest ruff
+      - name: Bytecode compile check
+        run: python -m py_compile main.py pipeline.py pose_analyzer.py action_recognizer.py form_coach.py dtw_comparator.py visualizer.py
+      - name: Static lint check
+        run: ruff check --select E9,F63,F7,F82 .
+      - name: Frontend JS syntax check
+        run: node --check app.js && node --check dashboard.js
+      - name: Run unit tests
+        run: pytest -v
