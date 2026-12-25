@@ -4,7 +4,7 @@
 
 <h1>StrokeVision</h1>
 
-<p>Local-first 3D biomechanics and stroke telemetry console for badminton and tennis footage.</p>
+<p>Local-first 3D biomechanics and stroke analysis system for badminton and tennis footage.</p>
 
 <p>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /></a>
@@ -38,7 +38,7 @@ flowchart LR
     C --> G["DTWComparator (Sakoe-Chiba)"]
     E --> H["VideoWriter (Annotated MP4)"]
     D & E & F --> I["FastAPI WebSocket (/ws/analyze)"]
-    I --> J["Browser Telemetry Console (5-Tab Deck + Export)"]
+    I --> J["Web Analysis Interface (5-Tab Deck + Export)"]
 ```
 
 | Module | Responsibility |
@@ -51,7 +51,8 @@ flowchart LR
 | `dtw_comparator.py` | Sakoe-Chiba banded multivariate DTW alignment across six joint-angle trajectories with per-joint MAE diagnostics |
 | `visualizer.py` | Clean broadcast overlay rendering with visibility-aware occluded limbs, anti-overlap angle callouts, and fading wrist trails |
 | `dashboard.js` | Real-time joint gauges and unified five-tab telemetry canvas (`WAVE`, `RADAR`, `CHAIN`, `ACCEL`, `TREND`) with 2x HiDPI report snapshots |
-| `app.js` | WebSocket client, live model switching, keyframe replay modal, DTW comparison modal, MP4 download, and zero-orphan HTML report generator |
+| `app.js` | WebSocket client, live model switching, keyframe replay modal, DTW comparison modal, and MP4 export |
+| `report.js` | Self-contained HTML Tactical Report generator with 2x HiDPI chart snapshots and balanced row layout |
 
 ## Telemetry Deck and Sport Profiles
 
@@ -89,7 +90,7 @@ Pre-packaged models in `models/` are ready to run out of the box. Fresh copies o
 | Full (Default) | `models/pose_landmarker_full.task` | [pose_landmarker_full.task](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task) |
 | Heavy | `models/pose_landmarker_heavy.task` | [pose_landmarker_heavy.task](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task) |
 
-### 3. Run the Console
+### 3. Run the System
 
 ```powershell
 uvicorn main:app --host 127.0.0.1 --port 8000
