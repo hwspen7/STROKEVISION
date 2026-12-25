@@ -54,21 +54,14 @@ class Dashboard {
 
     _bindDeckTabs() {
         const btns = document.querySelectorAll('.deck-tab');
-        const calibBtn = document.getElementById('btn-calibrate-court');
         btns.forEach(btn => {
             btn.addEventListener('click', () => {
                 btns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 this.activeTab = btn.dataset.tab || 'wave';
-                if (calibBtn) {
-                    calibBtn.style.display = this.activeTab === 'court' ? 'inline-block' : 'none';
-                }
                 this._renderActiveDeck();
             });
         });
-        if (calibBtn) {
-            calibBtn.style.display = this.activeTab === 'court' ? 'inline-block' : 'none';
-        }
     }
 
     setSport(sport) {

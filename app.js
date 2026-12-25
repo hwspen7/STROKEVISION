@@ -1,6 +1,6 @@
 /**
  * StrokeVision - Main Application (v3)
- * WebSocket stream, model selector, FSM phase telemetry, and 4-point court calibration
+ * WebSocket stream, model selector, FSM phase telemetry, DTW comparison, and tactical report export
  */
 
 (function () {
@@ -32,8 +32,6 @@
     const btnStop = $('btn-stop');
     const btnBack = $('btn-back');
     const modelSwitcher = $('model-switcher');
-    const btnCalibrate = $('btn-calibrate-court');
-    const calibBanner = $('calib-banner');
     const runtimeBadge = $('runtime-badge');
 
     const videoCtx = videoCanvas.getContext('2d');
@@ -56,9 +54,6 @@
     let sessionSymmetryCount = 0;
     let lastDtwResult = null;
 
-    let isCalibrating = false;
-    let calibPoints = [];
-    let isCourtCalibrated = false;
 
     function init() {
         dashboard = new Dashboard();
@@ -153,110 +148,9 @@
         const navBrand = document.querySelector('.nav-brand');
         if (navBrand) navBrand.addEventListener('click', goBack);
 
-        if (btnCalibrate) {
-            btnCalibrate.addEventListener('click', toggleCourtCalibration);
-        }
 
-        if (videoCanvas) videoCanvas.addEventListener('click', handleCanvasClick);
     }
 
-    function toggleCourtCalibration() {
-        if (isCourtCalibrated && !isCalibrating) {
-            isCourtCalibrated = false;
-            calibPoints = [];
-            btnCalibrate.textContent = 'Calibrate';
-            btnCalibrate.classList.remove('active');
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ type: 'reset_court' }));
-            }
-            return;
-        }
-
-        isCalibrating = !isCalibrating;
-        calibPoints = [];
-        if (isCalibrating) {
-            btnCalibrate.textContent = 'Cancel';
-            btnCalibrate.classList.add('active');
-            videoCanvas.classList.add('calibrating');
-            if (calibBanner) {
-                calibBanner.textContent = 'Click 4 court corners: Top-Left -> Top-Right -> Bottom-Right -> Bottom-Left (0/4)';
-                calibBanner.classList.add('visible');
-            }
-        } else {
-            finishCalibrationUI(false);
-        }
-    }
-
-    function finishCalibrationUI(calibrated) {
-        isCalibrating = false;
-        isCourtCalibrated = calibrated;
-        videoCanvas.classList.remove('calibrating');
-        if (calibBanner) calibBanner.classList.remove('visible');
-        if (btnCalibrate) {
-            btnCalibrate.textContent = calibrated ? 'Reset Court' : 'Calibrate';
-            btnCalibrate.classList.toggle('active', calibrated);
-        }
-    }
-
-    function handleCanvasClick(e) {
-        if (!isCalibrating || !videoCanvas.width || !videoCanvas.height) return;
-        const rect = videoCanvas.getBoundingClientRect();
-        const scale = Math.min(rect.width / videoCanvas.width, rect.height / videoCanvas.height);
-        const drawnW = videoCanvas.width * scale;
-        const drawnH = videoCanvas.height * scale;
-        const offsetX = (rect.width - drawnW) / 2;
-        const offsetY = (rect.height - drawnH) / 2;
-
-        const nx = (e.clientX - rect.left - offsetX) / drawnW;
-        const ny = (e.clientY - rect.top - offsetY) / drawnH;
-        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
-
-        calibPoints.push([Number(nx.toFixed(4)), Number(ny.toFixed(4))]);
-        drawCalibrationOverlay();
-
-        if (calibBanner) {
-            calibBanner.textContent = `Court corners selected (${calibPoints.length}/4)`;
-        }
-
-        if (calibPoints.length === 4) {
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ type: 'calibrate_court', points: calibPoints }));
-            }
-            finishCalibrationUI(true);
-        }
-    }
-
-    function drawCalibrationOverlay() {
-        if (!calibPoints.length || !videoCanvas.width || !videoCanvas.height) return;
-        const w = videoCanvas.width;
-        const h = videoCanvas.height;
-
-        videoCtx.save();
-        videoCtx.strokeStyle = '#C8FF00';
-        videoCtx.fillStyle = '#C8FF00';
-        videoCtx.lineWidth = 2;
-
-        videoCtx.beginPath();
-        calibPoints.forEach((pt, idx) => {
-            const x = pt[0] * w;
-            const y = pt[1] * h;
-            if (idx === 0) videoCtx.moveTo(x, y);
-            else videoCtx.lineTo(x, y);
-        });
-        if (calibPoints.length === 4) videoCtx.closePath();
-        videoCtx.stroke();
-
-        calibPoints.forEach((pt, idx) => {
-            const x = pt[0] * w;
-            const y = pt[1] * h;
-            videoCtx.beginPath();
-            videoCtx.arc(x, y, 5, 0, Math.PI * 2);
-            videoCtx.fill();
-            videoCtx.font = 'bold 12px monospace';
-            videoCtx.fillText(String(idx + 1), x + 8, y - 6);
-        });
-        videoCtx.restore();
-    }
 
     function setStatus(type, text) {
         if (statusDot) {
@@ -329,9 +223,6 @@
             if (source === 'upload') msg.path = uploadPath;
             ws.send(JSON.stringify(msg));
 
-            if (isCourtCalibrated && calibPoints.length === 4) {
-                ws.send(JSON.stringify({ type: 'calibrate_court', points: calibPoints }));
-            }
         };
 
         ws.onmessage = (event) => {
@@ -391,9 +282,6 @@
             videoCanvas.width = frameImage.naturalWidth;
             videoCanvas.height = frameImage.naturalHeight;
             videoCtx.drawImage(frameImage, 0, 0);
-            if (isCalibrating && calibPoints.length > 0) {
-                drawCalibrationOverlay();
-            }
         };
         lastFrameDataUrl = 'data:image/jpeg;base64,' + data.frame_base64;
         lastPoseSnapshot = data.pose || null;
@@ -938,7 +826,6 @@
             ws.close();
             ws = null;
         }
-        finishCalibrationUI(false);
         analysisSection.style.display = 'none';
         heroSection.style.display = 'flex';
         setStatus('ready', 'Ready');

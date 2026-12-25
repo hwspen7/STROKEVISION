@@ -1,6 +1,6 @@
 """
 StrokeVision - CV Processing Pipeline (v3)
-Connects selectable PoseAnalyzer, FSM ActionRecognizer, CourtHomography, and Visualizer
+Connects selectable PoseAnalyzer, FSM ActionRecognizer, FormCoach, and Visualizer
 """
 
 import asyncio
@@ -11,30 +11,23 @@ from typing import AsyncGenerator, Optional
 import cv2
 
 from action_recognizer import ActionRecognizer
-from court_homography import CourtHomography
 from form_coach import FormCoach
 from pose_analyzer import PoseAnalyzer
 from visualizer import Visualizer
 
 
 class Pipeline:
-    """Video analysis pipeline with non-blocking threaded inference and court projection."""
+    """Video analysis pipeline with non-blocking threaded inference."""
 
     def __init__(self, model_tier: str = "full", sport: str = "badminton"):
         self.pose_analyzer = PoseAnalyzer(model_tier=model_tier)
         self.action_recognizer = ActionRecognizer(sport=sport)
-        self.homography = CourtHomography(sport=sport)
         self.form_coach = FormCoach()
         self.visualizer = Visualizer()
         self.is_running = False
         self.is_paused = False
         self.angle_sequence: list[dict] = []
 
-    def set_court_corners(self, normalized_points: list[list[float]]) -> bool:
-        return self.homography.set_corners(normalized_points)
-
-    def clear_court_corners(self):
-        self.homography.clear()
 
     def _process_single_frame(self, frame, target_w: int, target_h: int,
                               timestamp_ms: int, video_fps: float, writer=None) -> tuple[str, Optional[dict], Optional[dict]]:
@@ -62,9 +55,6 @@ class Pipeline:
                     pose_result["biomechanics"],
                     peak_speed_ms=action_result.get("peak_speed", 0.0),
                 )
-            if self.homography.is_calibrated and "foot_pos" in pose_result:
-                fp = pose_result["foot_pos"]
-                self.homography.project_point(fp["x"], fp["y"], target_w, target_h)
 
         rendered = self.visualizer.render_frame(frame, pose_result, action_result)
         if writer is not None:
@@ -100,7 +90,6 @@ class Pipeline:
         self.is_paused = False
         self.pose_analyzer.reset()
         self.action_recognizer.reset()
-        self.homography.reset_trajectory()
         self.visualizer.reset()
         self.angle_sequence.clear()
 
@@ -138,12 +127,7 @@ class Pipeline:
                 )
 
                 progress = frame_count / total_frames if total_frames > 0 else 0.0
-                calibrated = self.homography.is_calibrated
-                heatmap_data = (
-                    self.homography.get_court_trajectory()
-                    if calibrated
-                    else self.pose_analyzer.get_foot_trajectory()
-                )
+                heatmap_data = self.pose_analyzer.get_foot_trajectory()
 
                 yield {
                     "frame_base64": frame_base64,
@@ -159,7 +143,7 @@ class Pipeline:
                     "action": action_result,
                     "progress": round(min(progress, 1.0), 3),
                     "heatmap_data": heatmap_data,
-                    "court_calibrated": calibrated,
+                    "court_calibrated": False,
                     "distance_m": self.homography.distance_m,
                 }
 

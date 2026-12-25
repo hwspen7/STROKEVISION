@@ -1,6 +1,6 @@
 """
 StrokeVision - FastAPI Application Entry (v3)
-Provides REST API, model discovery, court calibration, and WebSocket analysis stream
+Provides REST API, model discovery, DTW reference comparison, and WebSocket analysis stream
 """
 
 import asyncio
@@ -182,12 +182,11 @@ async def export_analyzed_video(session_id: str):
 
 @app.websocket("/ws/analyze")
 async def websocket_analyze(websocket: WebSocket):
-    """WebSocket real-time analysis endpoint with model selection and court homography."""
+    """WebSocket real-time analysis endpoint with live model selection."""
     await websocket.accept()
     session_id = str(uuid.uuid4())[:8]
     pipeline: Optional[Pipeline] = None
     stream_task: Optional[asyncio.Task] = None
-    saved_court_corners: Optional[list[list[float]]] = None
 
     async def run_stream(active_pipeline: Pipeline, video_path: str):
         run_tag = str(uuid.uuid4())[:6]
@@ -258,8 +257,6 @@ async def websocket_analyze(websocket: WebSocket):
                 sport = data.get("sport", "badminton")
                 model_tier = data.get("model", "full")
                 pipeline = Pipeline(model_tier=model_tier, sport=sport)
-                if saved_court_corners:
-                    pipeline.set_court_corners(saved_court_corners)
                 active_pipelines[session_id] = pipeline
 
                 await websocket.send_json({
@@ -270,19 +267,6 @@ async def websocket_analyze(websocket: WebSocket):
                 })
                 stream_task = asyncio.create_task(run_stream(pipeline, video_path))
 
-            elif msg_type == "calibrate_court":
-                points = data.get("points")
-                if isinstance(points, list) and len(points) == 4:
-                    saved_court_corners = points
-                    if pipeline:
-                        pipeline.set_court_corners(points)
-                    await websocket.send_json({"type": "court_calibrated", "calibrated": True})
-
-            elif msg_type == "reset_court":
-                saved_court_corners = None
-                if pipeline:
-                    pipeline.clear_court_corners()
-                await websocket.send_json({"type": "court_calibrated", "calibrated": False})
 
             elif msg_type == "pause":
                 if pipeline:
@@ -340,8 +324,6 @@ async def index():
 
 STATIC_ASSETS = {
     "style.css",
-    "particles.js",
-    "skeleton-renderer.js",
     "dashboard.js",
     "app.js",
 }
